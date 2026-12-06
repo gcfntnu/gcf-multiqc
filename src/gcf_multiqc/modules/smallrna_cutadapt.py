@@ -4,18 +4,19 @@
 (gcf-workflows#350): one single-end JSON report per sample in cutadapt's schema, tagged "Cutadapt report, merged
 from the passes in gcf_passes", with input reads from the 3' adapter pass, filtered categories summed over the
 passes, `--discard-trimmed` used for 5' adapter artefacts, and reads still containing 3' adapter or Illumina primer
-sequence (the workflow's third pass, gcf-workflows#353) as `gcf_three_prime_artefacts`. Its search pattern matches that tag only, so per-pass
+sequence (the workflow's third pass, gcf-workflows#353) as `gcf_three_prime_artefacts` and reads of the kit's reagent
+oligos (the same pass, gcf-workflows#380) as `gcf_reagent_oligos`. Its search pattern matches that tag only, so per-pass
 reports and text logs are never read. Reports select it explicitly (`-m gcf_smallrna_cutadapt`); selecting native
 `cutadapt` as well is an error (hooks.config_loaded), and default runs leave it out. Paired-end reports and two
 reports with one sample name raise an error. MultiQC catches module errors and, without `--strict`, still writes a
-report without the module, so the errors are also recorded here (`INPUT_ERRORS`, kept for the whole run, also across
-repeated instances of the module) and the `after_modules` hook stops the run with exit code 1 before a report is
+report without the module, so the errors are also recorded in `gcf_multiqc.input_errors` (kept for the whole run, also
+across repeated instances of the module) and the `after_modules` hook stops the run with exit code 1 before a report is
 written; the `before_modules` hook clears them at the start of each run.
 
 Upstream MultiQC 1.35 reads only `too_short`, `too_long` and `too_many_n` from `read_counts.filtered` and shows the
 rest as "Filtered reads (uncategorised)". This module names every JSON category, `discard_trimmed` as "5′ adapter
-artefacts" and `gcf_three_prime_artefacts` as "Untrimmed 3′ adapter or primer sequence"; uncategorised remains for
-counts the report does not explain. General Statistics give the GCF fastp
+artefacts", `gcf_three_prime_artefacts` as "Untrimmed 3′ adapter or primer sequence" and `gcf_reagent_oligos` as "Kit
+reagent oligos (e.g. TruSeq Stop Oligo)"; uncategorised remains for counts the report does not explain. General Statistics give the GCF fastp
 module's columns (input reads, % passing filter, % with 3' adapter) instead of "Trimmed bases", which counts the bases
 of discarded reads as trimmed.
 
@@ -39,6 +40,8 @@ from multiqc.modules.cutadapt.cutadapt import MultiqcModule as NativeCutadapt
 from multiqc.plots import bargraph
 from multiqc.types import ColumnKey, SampleName
 
+from gcf_multiqc import input_errors
+
 MERGED_TAG = "Cutadapt report, merged from the passes in gcf_passes"
 # JSON read_counts.filtered keys upstream does not read, with their names in the filtered-reads plot.
 EXTRA_CATEGORIES = {
@@ -48,16 +51,14 @@ EXTRA_CATEGORIES = {
     "discard_untrimmed": "Reads discarded: no adapter found",
     # The workflow's third pass (gcf-workflows#353): reads still containing 3' adapter or Illumina primer sequence
     "gcf_three_prime_artefacts": "Untrimmed 3′ adapter or primer sequence",
+    # Reads of a reagent oligo of the kit, discarded by the third pass (gcf-workflows#380), e.g. the TruSeq Stop Oligo
+    "gcf_reagent_oligos": "Kit reagent oligos (e.g. TruSeq Stop Oligo)",
 }
 UPSTREAM_CATEGORIES = ["r_too_short", "r_too_long", "r_too_many_N"]
-# Invalid input of the current MultiQC run, from every instance of the module: cleared once per run by
-# hooks.before_modules and read by hooks.after_modules (module errors alone do not fail a non-strict run).
-INPUT_ERRORS = []
 
 
 def invalid(message):
-    INPUT_ERRORS.append(message)
-    return ValueError(message)
+    return input_errors.invalid("gcf_smallrna_cutadapt", message)
 
 
 class MultiqcModule(NativeCutadapt):

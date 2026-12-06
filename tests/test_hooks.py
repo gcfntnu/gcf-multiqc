@@ -16,7 +16,7 @@ import yaml
 from gcf_multiqc import hooks
 
 FIXTURES = Path(__file__).parent / "fixtures"
-ALIASES = {"gcf_fastp", "gcf_star", "gcf_cellranger_mkfastq", "gcf_smallrna_cutadapt"}
+ALIASES = {"gcf_fastp", "gcf_star", "gcf_cellranger_mkfastq", "gcf_smallrna_cutadapt", "gcf_smallrna"}
 
 
 @pytest.fixture

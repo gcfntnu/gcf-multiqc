@@ -277,3 +277,17 @@ def test_three_prime_artefacts_are_named(tmp_path):
     assert sum(raw.get(key) or 0 for key in [*CATEGORIES, "r_gcf_three_prime_artefacts"]) == raw["r_processed"]
     names = category_names(data)
     assert "Untrimmed 3′ adapter or primer sequence" in names and "5′ adapter artefacts" in names
+
+
+def test_reagent_oligos_are_named(tmp_path):
+    """Reads of the kit's reagent oligos, discarded by the third pass (gcf-workflows#380), are their own category."""
+    payload = merged_report()
+    payload["read_counts"]["filtered"].update(gcf_three_prime_artefacts=10, gcf_reagent_oligos=5)
+    payload["read_counts"]["output"] -= 15
+    write(tmp_path / "inputs", "Synthetic.cutadapt.json", payload)
+    data, _, _ = render(tmp_path, tmp_path / "inputs", MODULE)
+    raw = data["report_saved_raw_data"]["multiqc_cutadapt"]["Synthetic"]
+    assert raw["r_gcf_reagent_oligos"] == 5 and "r_filtered_unexplained" not in raw
+    extra = ["r_gcf_three_prime_artefacts", "r_gcf_reagent_oligos"]
+    assert sum(raw.get(key) or 0 for key in [*CATEGORIES, *extra]) == raw["r_processed"]
+    assert "Kit reagent oligos (e.g. TruSeq Stop Oligo)" in category_names(data)

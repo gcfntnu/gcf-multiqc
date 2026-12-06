@@ -1,0 +1,157 @@
+{
+ "tag": "GCF small-RNA report data, from the route's MuData object",
+ "version": 1,
+ "route": "biocore",
+ "sample": "001",
+ "filtered_reads": 170000,
+ "classes": [
+  [
+   "miRNA",
+   118000
+  ],
+  [
+   "hairpin|nuclear",
+   100
+  ],
+  [
+   "tRNA|nuclear",
+   16000.25
+  ],
+  [
+   "tRNA|mitochondrial",
+   700
+  ],
+  [
+   "rRNA|nuclear",
+   9200.75
+  ],
+  [
+   "rRNA|mitochondrial",
+   2600
+  ],
+  [
+   "misc ncRNA|nuclear",
+   3100
+  ],
+  [
+   "spike-in",
+   400
+  ],
+  [
+   "no annotation|no feature",
+   5000
+  ],
+  [
+   "no annotation|unusable",
+   700
+  ],
+  [
+   "no annotation|unaligned",
+   14199
+  ]
+ ],
+ "misc_rna_families": [
+  [
+   "Y_RNA",
+   2600.25
+  ],
+  [
+   "7SK",
+   300
+  ],
+  [
+   "7SL",
+   150.75
+  ],
+  [
+   "other",
+   49
+  ]
+ ],
+ "mirna_table_reads": 112000,
+ "mirna_detected": {
+  "3": 405,
+  "10": 255
+ },
+ "mirna_top10_reads": 72000,
+ "spikein_counted_by": "spike-in filter",
+ "lengths": {
+  "miRNA": {
+   "20": 11800,
+   "21": 29500,
+   "22": 53100,
+   "23": 23600
+  },
+  "hairpin|nuclear": {
+   "22": 50,
+   "24": 50
+  },
+  "tRNA|nuclear": {
+   "18": 3200.05,
+   "31": 4800.075,
+   "32": 4800.075,
+   "33": 3200.05
+  },
+  "tRNA|mitochondrial": {
+   "19": 350,
+   "33": 350
+  },
+  "rRNA|nuclear": {
+   "18": 2300.188,
+   "25": 2300.188,
+   "30": 2300.188,
+   "40": 2300.188
+  },
+  "rRNA|mitochondrial": {
+   "20": 780,
+   "24": 1040,
+   "28": 780
+  },
+  "misc ncRNA|nuclear": {
+   "20": 150,
+   "22": 49,
+   "24": 60.3,
+   "28": 305.25,
+   "30": 975.3,
+   "31": 780.075,
+   "32": 780.075
+  },
+  "spike-in": {
+   "22": 400
+  },
+  "no annotation|no feature": {
+   "18": 2500,
+   "24": 2500
+  },
+  "no annotation|unusable": {
+   "16": 420,
+   "17": 280
+  },
+  "no annotation|unaligned": {
+   "16": 3549.75,
+   "19": 3549.75,
+   "22": 3549.75,
+   "30": 3549.75
+  }
+ },
+ "misc_rna_family_lengths": {
+  "Y_RNA": {
+   "28": 260.025,
+   "30": 780.075,
+   "31": 780.075,
+   "32": 780.075
+  },
+  "7SK": {
+   "20": 150,
+   "30": 150
+  },
+  "7SL": {
+   "24": 60.3,
+   "28": 45.225,
+   "30": 45.225
+  },
+  "other": {
+   "22": 49
+  }
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "tag": "GCF small-RNA report data, from the route's MuData object",
+ "version": 1,
+ "route": "unitas",
+ "sample": "001",
+ "filtered_reads": 170000,
+ "classes": [
+  [
+   "miRNA",
+   120000
+  ],
+  [
+   "tRNA|nuclear",
+   15000.5
+  ],
+  [
+   "tRNA|mitochondrial",
+   800
+  ],
+  [
+   "rRNA|nuclear",
+   8999.5
+  ],
+  [
+   "rRNA|mitochondrial",
+   2500
+  ],
+  [
+   "misc ncRNA|nuclear",
+   3000
+  ],
+  [
+   "spike-in",
+   400
+  ],
+  [
+   "no annotation|piRNA cluster",
+   500
+  ],
+  [
+   "no annotation|unannotated",
+   17800
+  ],
+  [
+   "low_complexity",
+   1000
+  ]
+ ],
+ "misc_rna_families": [
+  [
+   "Y_RNA",
+   2500.25
+  ],
+  [
+   "7SK",
+   300
+  ],
+  [
+   "7SL",
+   150.75
+  ],
+  [
+   "other",
+   49
+  ]
+ ],
+ "mirna_table_reads": 110000,
+ "mirna_detected": {
+  "3": 412,
+  "10": 260
+ },
+ "mirna_top10_reads": 70000,
+ "spikein_counted_by": "spike-in filter",
+ "lengths": {
+  "miRNA": {
+   "20": 12000,
+   "21": 30000,
+   "22": 54000,
+   "23": 24000
+  },
+  "tRNA|nuclear": {
+   "18": 3000.1,
+   "31": 4500.15,
+   "32": 4500.15,
+   "33": 3000.1
+  },
+  "tRNA|mitochondrial": {
+   "19": 400,
+   "33": 400
+  },
+  "rRNA|nuclear": {
+   "18": 2249.875,
+   "25": 2249.875,
+   "30": 2249.875,
+   "40": 2249.875
+  },
+  "rRNA|mitochondrial": {
+   "20": 750,
+   "24": 1000,
+   "28": 750
+  },
+  "misc ncRNA|nuclear": {
+   "20": 150,
+   "22": 49,
+   "24": 60.3,
+   "28": 295.25,
+   "30": 945.3,
+   "31": 750.075,
+   "32": 750.075
+  },
+  "spike-in": {
+   "22": 400
+  },
+  "no annotation|piRNA cluster": {
+   "26": 150,
+   "28": 200,
+   "30": 150
+  },
+  "no annotation|unannotated": {
+   "16": 3560,
+   "18": 3560,
+   "20": 3560,
+   "25": 3560,
+   "35": 3560
+  },
+  "low_complexity": {
+   "17": 500,
+   "18": 500
+  }
+ },
+ "misc_rna_family_lengths": {
+  "Y_RNA": {
+   "28": 250.025,
+   "30": 750.075,
+   "31": 750.075,
+   "32": 750.075
+  },
+  "7SK": {
+   "20": 150,
+   "30": 150
+  },
+  "7SL": {
+   "24": 60.3,
+   "28": 45.225,
+   "30": 45.225
+  },
+  "other": {
+   "22": 49
+  }
+ }
+}
