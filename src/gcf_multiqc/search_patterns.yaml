@@ -39,4 +39,3 @@ gcf_smallrna_cutadapt:
   num_lines: 5
 gcf_smallrna:
   fn: '*.smallrna.json'
-  contents: "GCF small-RNA report data, from the route's MuData object"

@@ -144,7 +144,8 @@ The log (version 1) is JSON, tagged *GCF small-RNA report data, from the route's
 | `lengths` (optional) | `{class_id: {length: reads}}` for every class; each class's lengths add up to its reads |
 | `misc_rna_family_lengths` | Required with `lengths`, not allowed without: `{family: {length: reads}}` for the four families; each family's lengths add up to its reads, and at every length the families add up to the `misc ncRNA` classes |
 
-Other fields, such as the object's `contract` version, are ignored. The tag may be anywhere in the file.
+Other fields, such as the object's `contract` version, are ignored. Logs are found by file name; a file of that
+name without the tag stops the run, so a broken log cannot drop out of the report unnoticed.
 
 **General Statistics:**
 - *miRNA reads* and *% miRNA*: the `miRNA` class (every isomiR), and its share of the filtered reads.
@@ -170,9 +171,9 @@ Other fields, such as the object's `contract` version, are ignored. The tag may 
   class plot.
 
 **Small rows.** In the class and length plots, rows with less than 1 % of the filtered reads in every sample are drawn
-together as one row, *other (< 1 % each)*, after the class map's classes; the section description names them. `miRNA`
-is always drawn on its own, the class map's `other` class always goes into the group, and a single small row keeps
-its own name. General Statistics and the data files keep every class.
+together as one row, *other*, after the class map's classes; the section description names them. `miRNA`
+is always drawn on its own, the class map's `other` class always goes into the group (at any share), and a single
+small row keeps its own name. The read-length overview averages over the samples with reads. General Statistics and the data files keep every class.
 
 The `no annotation` parts differ by route:
 - UNITAS: `piRNA cluster` and `unannotated`, plus a `low_complexity` class.
@@ -185,12 +186,12 @@ The class plot's help text explains each route's parts.
 **Selection and errors.** Reports select the module explicitly (`-m gcf_smallrna`); default runs leave it out. Invalid
 input stops the run with exit code 1 before a report is written, also without `--strict`, as `gcf_smallrna_cutadapt`
 does. Invalid input means any of:
-- a wrong tag or version, or a missing field;
+- a `*.smallrna.json` file without the tag, an unknown version or route, or a missing field;
 - a count that is not a finite nonnegative number;
 - a sample named twice;
 - samples of different routes, with different classes or class order, or with different `spikein_counted_by`;
 - classes that do not add up to `filtered_reads`;
-- families other than the four;
+- families other than the four, or a read length written twice (`22` and `022`);
 - families or lengths that don't add up, or family lengths that don't add up to the misc ncRNA classes' at
   some length;
 - `misc_rna_family_lengths` without `lengths`, or `lengths` without it;

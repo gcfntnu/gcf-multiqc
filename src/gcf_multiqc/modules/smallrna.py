@@ -26,7 +26,8 @@ A log holds (version 1):
 - optionally `lengths`: `{class_id: {length: reads}}` for every class, adding up to its reads, and with it
   `misc_rna_family_lengths`: `{family: {length: reads}}` for the four families, each adding up to the family's reads;
   at every length they add up to the `misc ncRNA` classes.
-Other fields, such as the object's `contract` version, are ignored. The tag may be anywhere in the file.
+Other fields, such as the object's `contract` version, are ignored. Logs are found by file name, and a file of that
+name without the tag stops the run, so a broken log cannot drop out of the report.
 
 Reports select the module explicitly (`-m gcf_smallrna`); default runs leave it out. Invalid input (a wrong tag or
 version, a missing field, a count that is not a finite nonnegative number, a sample named twice, samples of different
@@ -65,7 +66,7 @@ DETECTION = ("3", "10")
 LENGTH_MIN_READS = 100  # a class's length distribution is shown for samples with at least this many of its reads
 MIN_PERCENT = 1.0  # a plot row with less than this % of the filtered reads in every sample is drawn in MINOR
 MINOR = "minor classes"  # plot key of the rows drawn together (two or more), never a class_id
-MINOR_LABEL = f"other (< {MIN_PERCENT:g} % each)"
+MINOR_LABEL = "other"  # the class map's `other` and the small rows; minor_note says which
 OTHER = "other"  # the class map's catch-all class: always drawn in MINOR
 ADDED = (SPIKEIN, "contaminant", NO_ANNOTATION, "low_complexity")  # the rows a route writes after the class map's
 COMPARTMENTS = ("nuclear", "mitochondrial")
@@ -202,8 +203,8 @@ def class_name(class_id):
 def parse_log(data, source):
     """One sample's report log, checked; raises (and records) on invalid input."""
     if not isinstance(data, dict) or data.get("tag") != TAG:
-        raise invalid(f"Not a small-RNA report log: {source}")
-    if data.get("version") not in VERSIONS:
+        raise invalid(f"{source}: not tagged {TAG!r}")
+    if type(data.get("version")) is not int or data["version"] not in VERSIONS:  # JSON true is not 1
         raise invalid(f"{source}: unknown report log version {data.get('version')!r}")
     required = ("route", "sample", "filtered_reads", "classes", "misc_rna_families", "mirna_table_reads")
     for field in (*required, "mirna_detected", "mirna_top10_reads"):
@@ -212,6 +213,8 @@ def parse_log(data, source):
     for field in ("route", "sample"):
         if not isinstance(data[field], str) or not data[field]:
             raise invalid(f"{source}: {field!r} must be a nonempty string")
+    if data["route"] not in ROUTES:
+        raise invalid(f"{source}: unknown route {data['route']!r}; expected one of {', '.join(ROUTES)}")
     filtered = count(data["filtered_reads"], f"{source} filtered_reads")
     classes = pairs(data["classes"], f"{source} classes")
     reads = dict(classes)
@@ -287,7 +290,7 @@ def parse_lengths(value, classes, source, field):
             raise invalid(f"{source}: lengths of {class_id!r} must be an object of length: reads")
         result[class_id] = {}
         for length, n in histogram.items():
-            if not (length.isascii() and length.isdigit()) or int(length) < 1:
+            if not (length.isascii() and length.isdigit()) or int(length) < 1 or length != str(int(length)):
                 raise invalid(f"{source}: lengths of {class_id!r}: {length!r} is not a positive read length")
             result[class_id][int(length)] = count(n, f"{source} lengths of {class_id!r} at {length}")
         total = sum(result[class_id].values())
@@ -354,8 +357,9 @@ def minor_note(minor, split):
     if not minor:
         return ""
     return (
-        f" Rows with less than {MIN_PERCENT:g} % of the filtered reads in every sample are drawn together as "
-        f"*{MINOR_LABEL}*: {', '.join(label(key, split) for key in minor)}. The data files have every class."
+        f" Rows with less than {MIN_PERCENT:g} % of the filtered reads in every sample, and the class map's `other` "
+        f"class at any share, are drawn together as *{MINOR_LABEL}*: {', '.join(label(key, split) for key in minor)}. "
+        "The data files have every class."
     )
 
 
@@ -591,15 +595,17 @@ class MultiqcModule(BaseMultiqcModule):
             row = {}
             for c in order:
                 shares = [
-                    percent(histograms[name][c].get(length, 0.0), log["filtered_reads"]) for name, log in logs.items()
+                    percent(histograms[name][c].get(length, 0.0), log["filtered_reads"])
+                    for name, log in logs.items()
+                    if log["filtered_reads"] > 0  # a sample without reads has no shares
                 ]
-                row[c] = sum(s or 0.0 for s in shares) / len(shares)
+                row[c] = sum(shares) / len(shares)
             mean[f"{length} nt"] = row
         self.add_section(
             name="Read lengths by RNA class",
             anchor="gcf_smallrna_lengths",
             description="Which RNA classes make up the reads of each length: % of the filtered reads, averaged over the "
-            "samples (each sample weighs the same). The percentage view gives each length's class composition."
+            "samples with reads (each sample weighs the same). The percentage view gives each length's class composition."
             + family
             + minor_note(minor, self.gcf_split),
             helptext="Peaks often have a class behind them: miRNA at 21–23 nt, tRNA fragments and halves, Y RNA "

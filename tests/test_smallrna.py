@@ -301,23 +301,25 @@ def test_sample_ids_line_up_with_the_cutadapt_reports(tmp_path):
     assert {sample for section in stats.values() for sample in section} == {"001", "S2"}
 
 
-def test_only_tagged_logs_are_read(tmp_path):
-    folder = inputs(tmp_path, "unitas")
-    untagged = log("unitas", "001")
-    untagged["tag"] = "something else"
-    untagged["sample"] = "Other"
-    write(folder / "other", untagged)
-    (folder / "other" / "Other.cutadapt.json").write_text(json.dumps(merged_report()))
-    data, _, _ = render(tmp_path, folder, MODULE)
-    assert sorted(data["report_general_stats_data"]["gcf_smallrna"]) == ["001", "S2"]
-
-
 def invalid_case(case):
     """The two UNITAS logs, one of them broken as `case` says, and the message it must give."""
     first, second = log("unitas", "001"), log("unitas", "S2")
-    if case == "version":
+    if case == "tag":  # found by file name, so a broken tag cannot drop the sample from the report
+        first["tag"] = "something else"
+        message = "not tagged"
+    elif case == "version":
         first["version"] = 2
         message = "unknown report log version 2"
+    elif case == "version true":  # JSON true equals 1 in Python
+        first["version"] = True
+        message = "unknown report log version True"
+    elif case == "route name":
+        first["route"] = second["route"] = "Unitas"
+        message = "unknown route 'Unitas'"
+    elif case == "length twice":
+        mirna = first["lengths"]["miRNA"]
+        mirna["022"] = mirna.pop("22")
+        message = "'022' is not a positive read length"
     elif case == "missing field":
         del first["mirna_top10_reads"]
         message = "no 'mirna_top10_reads'"
@@ -391,7 +393,11 @@ def invalid_case(case):
 
 
 CASES = [
+    "tag",
     "version",
+    "version true",
+    "route name",
+    "length twice",
     "missing field",
     "negative count",
     "text count",
@@ -468,6 +474,8 @@ def test_classes_with_no_reads(tmp_path):
     write(tmp_path / "inputs" / "b", second)
     data, html, _ = render(tmp_path, tmp_path / "inputs", MODULE)
     assert "shown by family" not in html  # no misc ncRNA class
+    overview = data["report_plot_data"]["gcf_smallrna_lengths_plot"]["datasets"][0]
+    assert sum(sum(cat["data"]) for cat in overview["cats"]) == pytest.approx(100)  # averaged over 001 only
     plot = data["report_plot_data"]["gcf_smallrna_class_lengths_plot"]
     assert [dataset["label"] for dataset in plot["datasets"]] == [
         "miRNA",
