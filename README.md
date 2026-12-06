@@ -109,8 +109,9 @@ shows the rest (`--discard-trimmed`, `--discard-untrimmed`, `--max-ee`, CASAVA f
 as **Filtered reads (uncategorised)**. This module names every category,
 `discard_trimmed` as *5′ adapter artefacts* and the workflow's
 `gcf_three_prime_artefacts` (reads still containing 3′ adapter or primer sequence)
-as *Untrimmed 3′ adapter or primer sequence*; uncategorised remains only for counts
-the report does not explain.
+as *Untrimmed 3′ adapter or primer sequence* and `gcf_reagent_oligos` (reads of the
+kit's reagent oligos, gcf-workflows#380) as *Kit reagent oligos (e.g. TruSeq Stop Oligo)*;
+uncategorised remains only for counts the report does not explain.
 
 General Statistics show input reads (*Reads*, shared read-count scale), *% PF (Reads)*
 and *% Adapter* (3′ adapter found), with the column keys of the GCF fastp module
