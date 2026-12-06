@@ -134,7 +134,7 @@ The log (version 1) is JSON, tagged *GCF small-RNA report data, from the route's
 | --- | --- |
 | `tag`, `version` | The tag above; `1` |
 | `route`, `sample` | `unitas` or `biocore`; the sample ID, cleaned like other modules' names so it lines up with them (`001` stays `001`) |
-| `filtered_reads` | The sample's reads after filtering (the merged cutadapt report's output); the classes must add up to it |
+| `filtered_reads` | The sample's reads after trimming and filtering, from the trim route's report rather than the object (with cutadapt, the merged report's `read_counts.output`); the classes must add up to it |
 | `classes` | `[class_id, reads]` pairs in the object's order: every filtered read once, as the delivered `class_counts.tsv`. A `class_id` is `<class>` or `<class>\|<part>`. A read on features of more than one class of one level is shared, so counts are read shares and can be fractional |
 | `misc_rna_families` | `[family, reads]` for `Y_RNA`, `7SK`, `7SL`, `other`, in that order; they add up to the `misc ncRNA` classes |
 | `mirna_table_reads` | The sample's total in the delivered `mir_counts.tsv` (the object's default miRNA layer); at most the `miRNA` class |

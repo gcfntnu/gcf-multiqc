@@ -9,8 +9,9 @@ files.
 A log holds (version 1):
 - `tag`, `version`, `route` (`unitas` or `biocore`), `sample` (the sample ID; the report name is cleaned as by other
   modules, so it lines up with the cutadapt reports, and `001` stays `001`);
-- `filtered_reads`: the sample's reads after filtering (the merged cutadapt report's output), which the classes must add
-  up to: the read-accounting check;
+- `filtered_reads`: the sample's reads after trimming and filtering, from the trim route's report rather than the object
+  (with cutadapt, the merged report's `read_counts.output`), which the classes must add up to: the read-accounting
+  check;
 - `classes`: `[class_id, reads]` pairs in the object's order, every filtered read once (the `classes` modality,
   `class_counts.tsv`); a `class_id` is `<class>` or `<class>|<part>`, and the parts differ by route. A read on features
   of more than one class of one level is shared, so counts are read shares and can be fractional;
