@@ -8,8 +8,8 @@ sequence (the workflow's third pass, gcf-workflows#353) as `gcf_three_prime_arte
 reports and text logs are never read. Reports select it explicitly (`-m gcf_smallrna_cutadapt`); selecting native
 `cutadapt` as well is an error (hooks.config_loaded), and default runs leave it out. Paired-end reports and two
 reports with one sample name raise an error. MultiQC catches module errors and, without `--strict`, still writes a
-report without the module, so the errors are also recorded here (`INPUT_ERRORS`, kept for the whole run, also across
-repeated instances of the module) and the `after_modules` hook stops the run with exit code 1 before a report is
+report without the module, so the errors are also recorded in `gcf_multiqc.input_errors` (kept for the whole run, also
+across repeated instances of the module) and the `after_modules` hook stops the run with exit code 1 before a report is
 written; the `before_modules` hook clears them at the start of each run.
 
 Upstream MultiQC 1.35 reads only `too_short`, `too_long` and `too_many_n` from `read_counts.filtered` and shows the
@@ -39,6 +39,8 @@ from multiqc.modules.cutadapt.cutadapt import MultiqcModule as NativeCutadapt
 from multiqc.plots import bargraph
 from multiqc.types import ColumnKey, SampleName
 
+from gcf_multiqc import input_errors
+
 MERGED_TAG = "Cutadapt report, merged from the passes in gcf_passes"
 # JSON read_counts.filtered keys upstream does not read, with their names in the filtered-reads plot.
 EXTRA_CATEGORIES = {
@@ -50,14 +52,10 @@ EXTRA_CATEGORIES = {
     "gcf_three_prime_artefacts": "Untrimmed 3′ adapter or primer sequence",
 }
 UPSTREAM_CATEGORIES = ["r_too_short", "r_too_long", "r_too_many_N"]
-# Invalid input of the current MultiQC run, from every instance of the module: cleared once per run by
-# hooks.before_modules and read by hooks.after_modules (module errors alone do not fail a non-strict run).
-INPUT_ERRORS = []
 
 
 def invalid(message):
-    INPUT_ERRORS.append(message)
-    return ValueError(message)
+    return input_errors.invalid("gcf_smallrna_cutadapt", message)
 
 
 class MultiqcModule(NativeCutadapt):

@@ -48,7 +48,7 @@ def config_loaded():
     # Explicit aliases are escape hatches, not additional copies in default runs.
     ordered = {next(iter(item)) if isinstance(item, dict) else item for item in config.module_order}
     if not config.run_modules:
-        for alias in ["gcf_cellranger_mkfastq", "gcf_fastp", "gcf_star", "gcf_smallrna_cutadapt"]:
+        for alias in ["gcf_cellranger_mkfastq", "gcf_fastp", "gcf_star", "gcf_smallrna_cutadapt", "gcf_smallrna"]:
             if alias not in ordered and alias not in config.exclude_modules:
                 config.exclude_modules.append(alias)
     # Native cutadapt also matches the small-RNA merged reports and takes them first: selecting both would report
@@ -76,19 +76,19 @@ def config_loaded():
 
 
 def before_modules():
-    """Start each run without small-RNA cutadapt input errors from an earlier run in the same process."""
-    from gcf_multiqc.modules import smallrna_cutadapt
+    """Start each run without small-RNA input errors from an earlier run in the same process."""
+    from gcf_multiqc import input_errors
 
-    smallrna_cutadapt.INPUT_ERRORS.clear()
+    input_errors.ERRORS.clear()
 
 
 def after_modules():
-    """Fail the run on invalid small-RNA cutadapt input, also without --strict, before a report is written."""
+    """Fail the run on invalid small-RNA input, also without --strict, before a report is written."""
     from multiqc.core.exceptions import RunError
 
-    from gcf_multiqc.modules import smallrna_cutadapt
+    from gcf_multiqc import input_errors
 
-    if smallrna_cutadapt.INPUT_ERRORS:
-        errors = list(smallrna_cutadapt.INPUT_ERRORS)
-        smallrna_cutadapt.INPUT_ERRORS.clear()
-        raise RunError("gcf_smallrna_cutadapt: invalid input: " + "; ".join(errors))
+    if input_errors.ERRORS:
+        message = input_errors.summary()
+        input_errors.ERRORS.clear()
+        raise RunError(message)

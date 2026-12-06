@@ -1,0 +1,153 @@
+{
+ "tag": "GCF small-RNA report data, from the route's MuData object",
+ "version": 1,
+ "route": "unitas",
+ "sample": "S2",
+ "filtered_reads": 150000,
+ "classes": [
+  [
+   "miRNA",
+   98000.5
+  ],
+  [
+   "tRNA|nuclear",
+   12000
+  ],
+  [
+   "tRNA|mitochondrial",
+   650
+  ],
+  [
+   "rRNA|nuclear",
+   6999.5
+  ],
+  [
+   "rRNA|mitochondrial",
+   2000
+  ],
+  [
+   "misc ncRNA|nuclear",
+   4100
+  ],
+  [
+   "spike-in",
+   300
+  ],
+  [
+   "no annotation|piRNA cluster",
+   300
+  ],
+  [
+   "no annotation|unannotated",
+   24750
+  ],
+  [
+   "low_complexity",
+   900
+  ]
+ ],
+ "misc_rna_families": [
+  [
+   "Y_RNA",
+   3600
+  ],
+  [
+   "7SK",
+   250.5
+  ],
+  [
+   "7SL",
+   200.5
+  ],
+  [
+   "other",
+   49
+  ]
+ ],
+ "mirna_table_reads": 90000,
+ "mirna_detected": {
+  "3": 387,
+  "10": 241
+ },
+ "mirna_top10_reads": 61000,
+ "spikein_counted_by": "spike-in filter",
+ "lengths": {
+  "miRNA": {
+   "20": 4900.025,
+   "21": 19600.1,
+   "22": 49000.25,
+   "23": 19600.1,
+   "24": 4900.025
+  },
+  "tRNA|nuclear": {
+   "18": 3600,
+   "30": 2400,
+   "31": 2400,
+   "32": 2400,
+   "33": 1200
+  },
+  "tRNA|mitochondrial": {
+   "19": 390,
+   "33": 260
+  },
+  "rRNA|nuclear": {
+   "18": 2799.8,
+   "25": 1399.9,
+   "30": 1399.9,
+   "40": 1399.9
+  },
+  "rRNA|mitochondrial": {
+   "20": 400,
+   "24": 1000,
+   "28": 600
+  },
+  "misc ncRNA|nuclear": {
+   "20": 100.2,
+   "22": 49,
+   "24": 100.25,
+   "28": 770.125,
+   "30": 920.425,
+   "31": 1080,
+   "32": 1080
+  },
+  "spike-in": {
+   "22": 300
+  },
+  "no annotation|piRNA cluster": {
+   "26": 60,
+   "28": 150,
+   "30": 90
+  },
+  "no annotation|unannotated": {
+   "16": 7425,
+   "18": 4950,
+   "20": 4950,
+   "25": 4950,
+   "35": 2475
+  },
+  "low_complexity": {
+   "17": 360,
+   "18": 540
+  }
+ },
+ "misc_rna_family_lengths": {
+  "Y_RNA": {
+   "28": 720,
+   "30": 720,
+   "31": 1080,
+   "32": 1080
+  },
+  "7SK": {
+   "20": 100.2,
+   "30": 150.3
+  },
+  "7SL": {
+   "24": 100.25,
+   "28": 50.125,
+   "30": 50.125
+  },
+  "other": {
+   "22": 49
+  }
+ }
+}

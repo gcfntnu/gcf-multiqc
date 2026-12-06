@@ -60,6 +60,7 @@ BFQ owns a `multiqc` container wrapper with the same command name.
 | `starsolo` | GCF staged `*_Summary.csv` summaries. Plain `Solo.out/Gene/Summary.csv` is not automatically treated as a sample. |
 | `parse` | Both historical aggregate-summary CSV orientations; one summary per input library plus the separately named aggregate. |
 | `qiime2` | Exported DADA2 metadata, taxonomy CSVs and DEICODE ordination with appended sample metadata. |
+| `gcf_smallrna` | New module, explicit selection only: small-RNA RNA classes, miRNA and spike-in General Statistics, read lengths by class and misc ncRNA families from the report logs written from a route's MuData object (UNITAS or biocore 2.0); see below. |
 | `unitas` | Annotation composition, sequence lengths and miRNA detection. Top-level classes miRNA, tRNA, rRNA, misc_RNA (shown as "misc_RNA (Y RNA, 7SK, 7SL, …)"; mostly Y RNA fragments in plasma), protein_coding, lncRNA (also Ensembl's older `lincRNA`), snoRNA and no annotation; other classes are "other". |
 | `bracken` | Separate Bracken report identity using upstream Kraken's parser. Filename-based discovery keeps estimated counts separate from Kraken observations. |
 | Custom content | Literal sample IDs preserved, including leading zeros and filename-like identifiers. Existing PCA/UMAP data are adapted in memory to upstream plotting. |
@@ -117,6 +118,86 @@ and *% Adapter* (3′ adapter found), with the column keys of the GCF fastp modu
 section, so placement settings carry over under `cutadapt`. Upstream's *Trimmed bases*
 is not shown: it counts the bases of discarded reads as trimmed. See
 [issue #9](https://github.com/gcfntnu/gcf-multiqc/issues/9).
+
+### Small-RNA report data from the route's MuData object (`gcf_smallrna`)
+
+A new GCF module for the gcf-workflows small-RNA workflow. It gives the same report for both
+quantification routes, UNITAS and biocore 2.0, from one source: the route's MuData object.
+The workflow's `smallrna_mudata.py export` writes the delivered tables from the object and,
+in the same run, one report log per sample, `<sample>.smallrna.json`. This module reads only
+those logs. It never reads the delivered tables, the object or a route's own files.
+
+The log (version 1) is JSON, tagged *GCF small-RNA report data, from the route's MuData object*:
+
+| Field | Content |
+| --- | --- |
+| `tag`, `version` | The tag above; `1` |
+| `route`, `sample` | `unitas` or `biocore`; the sample ID, cleaned like other modules' names so it lines up with them (`001` stays `001`) |
+| `filtered_reads` | The sample's reads after filtering (the merged cutadapt report's output); the classes must add up to it |
+| `classes` | `[class_id, reads]` pairs in the object's order: every filtered read once, as the delivered `class_counts.tsv`. A `class_id` is `<class>` or `<class>\|<part>`. A read on features of more than one class of one level is shared, so counts are read shares and can be fractional |
+| `misc_rna_families` | `[family, reads]` for `Y_RNA`, `7SK`, `7SL`, `other`, in that order; they add up to the `misc ncRNA` classes |
+| `mirna_table_reads` | The sample's total in the delivered `mir_counts.tsv` (the object's default miRNA layer); at most the `miRNA` class |
+| `mirna_detected` | `{"3": n, "10": n}`: miRNAs of that table with at least 3 and at least 10 reads |
+| `mirna_top10_reads` | The sample's 10 largest counts in that table, added up |
+| `spikein_counted_by` | Required when there is a `spike-in` class: `spike-in filter` or `route`, as the object's `spikein.uns['counted_by']` |
+| `lengths` (optional) | `{class_id: {length: reads}}` for every class; each class's lengths add up to its reads |
+| `misc_rna_family_lengths` | Required with `lengths`, not allowed without: `{family: {length: reads}}` for the four families; each family's lengths add up to its reads, and at every length the families add up to the `misc ncRNA` classes |
+
+Other fields, such as the object's `contract` version, are ignored. The tag may be anywhere in the file.
+
+**General Statistics:**
+- *miRNA reads* and *% miRNA*: the `miRNA` class (every isomiR), and its share of the filtered reads.
+- *% no annotation*: the `no annotation` parts together, over the filtered reads (`low_complexity` is not among them).
+- *# miRNAs*: miRNAs with at least 10 reads in `mir_counts.tsv`; *# miRNAs ≥ 3* is hidden by default.
+- *% top 10 miRNAs*: the 10 largest miRNAs' share of `mir_counts.tsv`.
+- *Spike-in reads* and *% spike-in*, when there is a `spike-in` class (the routes write one when the project has
+  spike-ins, zero included); the description says how they were counted.
+
+**Sections:**
+- *RNA classes*: the classes in the route's order, as percentages of the filtered reads first. A part is shown in
+  brackets, `no annotation (unaligned)`; a compartment only when the class has rows in both, `tRNA (nuclear)` and
+  `tRNA (mitochondrial)`, but `snRNA`.
+  A single `misc ncRNA` class is shown by family (Y RNA, 7SK, 7SL, other) instead. Colors are fixed per class, the
+  same for both routes; related classes share a hue.
+- *Read lengths by RNA class*: for each read length, the classes' shares of the filtered reads, averaged over the
+  samples, with the class plot's rows (a single `misc ncRNA` class by family). Drawn only when the logs carry
+  `lengths`.
+- *Read lengths within each RNA class*: one tab per class, each sample's lengths as % of its reads of that class, over
+  the same lengths in every tab. Samples with fewer than 100 reads of a class are left out of its tab. Drawn only
+  when the logs carry `lengths`.
+- *misc ncRNA families*: only when there is more than one `misc ncRNA` class, so the families cannot be shown in the
+  class plot.
+
+**Small rows.** In the class and length plots, rows with less than 1 % of the filtered reads in every sample are drawn
+together as one row, *other (< 1 % each)*, after the class map's classes; the section description names them. `miRNA`
+is always drawn on its own, the class map's `other` class always goes into the group, and a single small row keeps
+its own name. General Statistics and the data files keep every class.
+
+The `no annotation` parts differ by route:
+- UNITAS: `piRNA cluster` and `unannotated`, plus a `low_complexity` class.
+- biocore 2.0: `no feature`, `unusable` (shown as *aligned, not usable*: aligned, but no usable alignment) and
+  `unaligned`, plus a `hairpin` class (shown as *miRNA hairpin, not on an arm*: reads on an Ensembl miRNA gene but on
+  no mature arm, counted apart from miRNA).
+
+The class plot's help text explains each route's parts.
+
+**Selection and errors.** Reports select the module explicitly (`-m gcf_smallrna`); default runs leave it out. Invalid
+input stops the run with exit code 1 before a report is written, also without `--strict`, as `gcf_smallrna_cutadapt`
+does. Invalid input means any of:
+- a wrong tag or version, or a missing field;
+- a count that is not a finite nonnegative number;
+- a sample named twice;
+- samples of different routes, with different classes or class order, or with different `spikein_counted_by`;
+- classes that do not add up to `filtered_reads`;
+- families other than the four;
+- families or lengths that don't add up, or family lengths that don't add up to the misc ncRNA classes' at
+  some length;
+- `misc_rna_family_lengths` without `lengths`, or `lengths` without it;
+- a miRNA table larger than the `miRNA` class, top-10 reads larger than the table, or more miRNAs at 10 reads than at 3;
+- a `spike-in` class without `spikein_counted_by`.
+
+The `unitas` module remains for reports made from UNITAS's own files. See
+[issue #13](https://github.com/gcfntnu/gcf-multiqc/issues/13).
 
 Acceptance prioritizes active workflow families, Parse, Cell Ranger count and
 sequencing reports. QIIME2 and legacy mkfastq are deprecated for suite migration;
