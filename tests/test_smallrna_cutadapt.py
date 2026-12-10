@@ -290,4 +290,7 @@ def test_reagent_oligos_are_named(tmp_path):
     assert raw["r_gcf_reagent_oligos"] == 5 and "r_filtered_unexplained" not in raw
     extra = ["r_gcf_three_prime_artefacts", "r_gcf_reagent_oligos"]
     assert sum(raw.get(key) or 0 for key in [*CATEGORIES, *extra]) == raw["r_processed"]
-    assert "Kit reagent oligos (e.g. TruSeq Stop Oligo)" in category_names(data)
+    cats = data["report_plot_data"]["cutadapt_filtered_reads_plot"]["datasets"][0]["cats"]
+    colors = {cat["name"]: cat["color"] for cat in cats}
+    assert colors["Kit reagent oligos (e.g. TruSeq Stop Oligo)"] != colors["Reads that were too short"]
+    assert len(set(colors.values())) == len(cats)

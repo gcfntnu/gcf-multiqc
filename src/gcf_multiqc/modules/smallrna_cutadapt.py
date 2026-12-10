@@ -45,14 +45,14 @@ from gcf_multiqc import input_errors
 MERGED_TAG = "Cutadapt report, merged from the passes in gcf_passes"
 # JSON read_counts.filtered keys upstream does not read, with their names in the filtered-reads plot.
 EXTRA_CATEGORIES = {
-    "too_many_expected_errors": "Reads with too many expected errors",
-    "casava_filtered": "Reads failing the CASAVA filter",
-    "discard_trimmed": "5′ adapter artefacts",
-    "discard_untrimmed": "Reads discarded: no adapter found",
+    "too_many_expected_errors": {"name": "Reads with too many expected errors", "color": "#A6761D"},
+    "casava_filtered": {"name": "Reads failing the CASAVA filter", "color": "#B2DF8A"},
+    "discard_trimmed": {"name": "5′ adapter artefacts", "color": "#E7298A"},
+    "discard_untrimmed": {"name": "Reads discarded: no adapter found", "color": "#7570B3"},
     # The workflow's third pass (gcf-workflows#353): reads still containing 3' adapter or Illumina primer sequence
-    "gcf_three_prime_artefacts": "Untrimmed 3′ adapter or primer sequence",
+    "gcf_three_prime_artefacts": {"name": "Untrimmed 3′ adapter or primer sequence", "color": "#E6AB02"},
     # Reads of a reagent oligo of the kit, discarded by the third pass (gcf-workflows#380), e.g. the TruSeq Stop Oligo
-    "gcf_reagent_oligos": "Kit reagent oligos (e.g. TruSeq Stop Oligo)",
+    "gcf_reagent_oligos": {"name": "Kit reagent oligos (e.g. TruSeq Stop Oligo)", "color": "#17BECF"},
 }
 UPSTREAM_CATEGORIES = ["r_too_short", "r_too_long", "r_too_many_N"]
 
@@ -159,17 +159,17 @@ class MultiqcModule(NativeCutadapt):
     def cutadapt_filtered_barplot(self):
         """Upstream's filtered-reads plot with every JSON category named."""
         cats = {
-            "pairs_written": {"name": "Pairs passing filters"},
-            "r_written": {"name": "Reads passing filters"},
-            "pairs_too_short": {"name": "Pairs that were too short"},
-            "r_too_short": {"name": "Reads that were too short"},
-            "pairs_too_long": {"name": "Pairs that were too long"},
-            "r_too_long": {"name": "Reads that were too long"},
-            "pairs_too_many_N": {"name": "Pairs with too many N"},
-            "r_too_many_N": {"name": "Reads with too many N"},
-            **{"r_" + key: {"name": name} for key, name in EXTRA_CATEGORIES.items()},
-            "pairs_filtered_unexplained": {"name": "Filtered pairs (uncategorised)"},
-            "r_filtered_unexplained": {"name": "Filtered reads (uncategorised)"},
+            "pairs_written": {"name": "Pairs passing filters", "color": "#009E73"},
+            "r_written": {"name": "Reads passing filters", "color": "#66A61E"},
+            "pairs_too_short": {"name": "Pairs that were too short", "color": "#E69F00"},
+            "r_too_short": {"name": "Reads that were too short", "color": "#D55E00"},
+            "pairs_too_long": {"name": "Pairs that were too long", "color": "#CC79A7"},
+            "r_too_long": {"name": "Reads that were too long", "color": "#984EA3"},
+            "pairs_too_many_N": {"name": "Pairs with too many N", "color": "#56B4E9"},
+            "r_too_many_N": {"name": "Reads with too many N", "color": "#0072B2"},
+            **{"r_" + key: category for key, category in EXTRA_CATEGORIES.items()},
+            "pairs_filtered_unexplained": {"name": "Filtered pairs (uncategorised)", "color": "#BDBDBD"},
+            "r_filtered_unexplained": {"name": "Filtered reads (uncategorised)", "color": "#595959"},
         }
         self.add_section(
             name="Filtered Reads",

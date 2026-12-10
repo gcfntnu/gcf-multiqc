@@ -156,6 +156,13 @@ def test_fastqc_alias_keeps_both_mates_independent_of_input_order(tmp_path, reve
     assert {path: path.read_bytes() for path in archives} == originals
 
 
+def test_single_end_fastqc_uses_the_project_sample_id(tmp_path):
+    data, _, _ = render(
+        tmp_path, paired_fastqc_archives(tmp_path)[:1], ["fastqc_rnaseq"], {"gcf_fastqc_single_end": True}
+    )
+    assert set(data["report_saved_raw_data"]["multiqc_fastqc"]) == {"Synthetic"}
+
+
 def test_native_fastqc_optout_keeps_native_mate_names_and_general_stats(tmp_path):
     data, html, _ = render(tmp_path, paired_fastqc_archives(tmp_path), ["fastqc"], {"gcf_compatibility": False})
     assert set(data["report_saved_raw_data"]["multiqc_fastqc"]) == {"Synthetic_R1", "Synthetic_R2"}
