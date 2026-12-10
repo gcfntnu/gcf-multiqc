@@ -58,6 +58,7 @@ def test_labels():
     """Parts are always named, compartments only for a class with rows in both; unclear names are spelt out."""
     split = smallrna.split_classes(["miRNA", "tRNA|nuclear", "tRNA|mitochondrial", "snRNA|nuclear", "hairpin|nuclear"])
     assert split == {"tRNA"}
+    assert smallrna.label("low_complexity", split) == "low complexity"
     assert smallrna.label("miRNA", split) == "miRNA"
     assert smallrna.label("tRNA|nuclear", split) == "tRNA (nuclear)"
     assert smallrna.label("tRNA|mitochondrial", split) == "tRNA (mitochondrial)"
@@ -99,7 +100,8 @@ def test_both_routes_give_the_same_sections(tmp_path, route):
     assert [cat["name"] for cat in classes] == CLASS_PLOT[route]
     assert plots["gcf_smallrna_classes_plot"]["p_active"]  # percentages first
     expected = {"unitas": "UNITAS route", "biocore": "biocore 2.0 route"}[route]
-    assert expected in html
+    assert "Small RNA quantifier" in html and expected in html
+    assert "<td>MultiQC</td>" in html and "<samp>1.35</samp>" in html
     parts = {"unitas": "reads whose only match is a piRNA cluster", "biocore": "none of the read's best alignments"}
     assert parts[route] in html and parts["biocore" if route == "unitas" else "unitas"] not in html
     assert "shown by family" in html
@@ -178,7 +180,7 @@ def test_small_rows_are_drawn_together(tmp_path):
         classes, families = dict(payload["classes"]), dict(payload["misc_rna_families"])
         expected = sum(classes[c] for c in MINOR["biocore"]) + sum(families[f] for f in ("7SK", "7SL", "other"))
         assert value == pytest.approx(expected)
-    assert "drawn together as" in html and "no annotation (aligned, not usable)" in html
+    assert html.count("groups the following rows") == 1 and "no annotation (aligned, not usable)" in html
     raw = data["report_saved_raw_data"]["multiqc_gcf_smallrna_classes"]["001"]
     assert list(raw) == [class_id for class_id, _ in log("biocore", "001")["classes"]]
 

@@ -52,7 +52,7 @@ BFQ owns a `multiqc` container wrapper with the same command name.
 
 | Existing selection / behavior | Candidate implementation |
 | --- | --- |
-| `fastqc_rnaseq` | Upstream FastQC parsing and plots, separate paired-mate identities, historical section IDs, no FastQC General Statistics columns. |
+| `fastqc_rnaseq` | Upstream FastQC parsing and plots, separate paired-mate identities (single-end projects can set <code>gcf_fastqc_single_end: true</code> to trim the terminal <code>_R1</code>), historical section IDs, no FastQC General Statistics columns. |
 | `fastp` | Upstream parser/plots except overrepresented-sequence summaries; retain input read count and GCF survival percentage column identity. |
 | `star` | Upstream parser; preserve GCF column keys with explicit aligned-read and splice-event meanings. |
 | `cellranger` | Historical GCF mkfastq `qc_summary.json` adapter. This selector means mkfastq in compatibility mode. |
@@ -83,6 +83,8 @@ motif counts. This applies to the default `fastp` compatibility selection and
 the explicit `gcf_fastp` alias. Native `fastp` with `gcf_compatibility: false`
 retains upstream's displays. FastQC overrepresented-sequence reporting is
 unchanged. See [issue #7](https://github.com/gcfntnu/gcf-multiqc/issues/7).
+
+The small-RNA report names the quantifier from its report logs in the header and records the running MultiQC version in Software Versions.
 
 ### Small-RNA cutadapt reports (`gcf_smallrna_cutadapt`)
 
@@ -176,7 +178,7 @@ is always drawn on its own, the class map's `other` class always goes into the g
 small row keeps its own name. The read-length overview averages over the samples with reads. General Statistics and the data files keep every class.
 
 The `no annotation` parts differ by route:
-- UNITAS: `piRNA cluster` and `unannotated`, plus a `low_complexity` class.
+- UNITAS: `piRNA cluster` and `unannotated`, plus a “low complexity” class in older logs.
 - biocore 2.0: `no feature`, `unusable` (shown as *aligned, not usable*: aligned, but no usable alignment) and
   `unaligned`, plus a `hairpin` class (shown as *miRNA hairpin, not on an arm*: reads on an Ensembl miRNA gene but on
   no mature arm, counted apart from miRNA).

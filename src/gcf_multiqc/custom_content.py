@@ -28,7 +28,7 @@ def adapt_scatter(content):
         for sample, points in dataset.items():
             for point in points if isinstance(points, list) else [points]:
                 if isinstance(point, dict):
-                    # Workflow producers use name for the GROUP, not the sample.
+                    # Older workflow producers stored the group in the point name.
                     if point.get("name") is not None and str(point["name"]) != str(sample):
                         point.setdefault("group", str(point["name"]))
                     point["name"] = str(sample)

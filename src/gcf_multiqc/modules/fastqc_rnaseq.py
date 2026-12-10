@@ -22,15 +22,13 @@ class MultiqcModule(NativeFastQC):
         super().__init__()
 
     def _clean_s_name(self, *args, fn_clean_exts=None, **kwargs):
-        # Summary modules join both mates under one sample. FastQC plots must
-        # retain each mate instead of overwriting it with whichever is read last.
-        # Pass local rules to upstream; never change the shared configuration.
+        # The compatibility hook also installs mate cleaning for summary modules.
+        # FastQC keeps both mates unless the workflow explicitly declares single-end reads.
         rules = config.fn_clean_exts if fn_clean_exts is None else fn_clean_exts
-        return super()._clean_s_name(
-            *args,
-            fn_clean_exts=deepcopy([rule for rule in rules if rule not in ("_R1", "_R2")]),
-            **kwargs,
-        )
+        local_rules = deepcopy([rule for rule in rules if rule not in ("_R1", "_R2")])
+        if getattr(config, "gcf_fastqc_single_end", False):
+            local_rules.append({"type": "regex", "pattern": "_R1$"})
+        return super()._clean_s_name(*args, fn_clean_exts=local_rules, **kwargs)
 
     def find_log_files(self, sp_key, *args, **kwargs):
         # This is called immediately after native module initialization, before

@@ -43,6 +43,7 @@ import json
 import math
 import os
 
+from multiqc import config
 from multiqc.base_module import BaseMultiqcModule, ModuleNoSamplesFound
 from multiqc.plots import bargraph, linegraph
 
@@ -70,11 +71,14 @@ MINOR_LABEL = "other"  # the class map's `other` and the small rows; minor_note 
 OTHER = "other"  # the class map's catch-all class: always drawn in MINOR
 ADDED = (SPIKEIN, "contaminant", NO_ANNOTATION, "low_complexity")  # the rows a route writes after the class map's
 COMPARTMENTS = ("nuclear", "mitochondrial")
-CLASS_NAMES = {"hairpin": "miRNA hairpin, not on an arm"}  # report names of classes whose own name is unclear
+CLASS_NAMES = {
+    "hairpin": "miRNA hairpin, not on an arm",
+    "low_complexity": "low complexity",
+}  # report names of classes whose own name is unclear
 PART_NAMES = {"unusable": "aligned, not usable"}
 PARTS_HELP = {
     "unitas": "In UNITAS, `no annotation` is *unannotated*, reads without a match, and *piRNA cluster*, reads whose only "
-    "match is a piRNA cluster (a match, not a confirmed piRNA); *low_complexity* are the reads UNITAS marks as low "
+    "match is a piRNA cluster (a match, not a confirmed piRNA); older UNITAS results may also include reads marked as low "
     "complexity.",
     "biocore": "biocore 2.0 aligns the reads to the genome. Its `no annotation` is *no feature*, a usable alignment "
     "without an annotated feature; *aligned, not usable*, aligned, but none of the read's best alignments is usable (a "
@@ -357,9 +361,9 @@ def minor_note(minor, split):
     if not minor:
         return ""
     return (
-        f" Rows with less than {MIN_PERCENT:g} % of the filtered reads in every sample, and the class map's `other` "
-        f"class at any share, are drawn together as *{MINOR_LABEL}*: {', '.join(label(key, split) for key in minor)}. "
-        "The data files have every class."
+        f" *{MINOR_LABEL}* groups the following rows, including classes below {MIN_PERCENT:g}% of filtered reads in every sample: "
+        + ", ".join(label(key, split) for key in minor)
+        + "."
     )
 
 
@@ -405,9 +409,10 @@ class MultiqcModule(BaseMultiqcModule):
         if not kept:
             raise ModuleNoSamplesFound
         logs = {name: logs[name] for name in logs if name in kept}
-        self.add_software_version(None)
+        self.add_software_version(config.version, software_name="MultiQC")
         first = next(iter(logs.values()))
         self.gcf_route = ROUTES.get(first["route"], first["route"])
+        config.report_header_info = [*(config.report_header_info or []), {"Small RNA quantifier": self.gcf_route}]
         self.gcf_route_id = first["route"]
         self.gcf_split = split_classes(class_id for class_id, _ in first["classes"])
         self.write_data_file({name: dict(log["classes"]) for name, log in logs.items()}, "multiqc_gcf_smallrna_classes")
@@ -606,8 +611,7 @@ class MultiqcModule(BaseMultiqcModule):
             anchor="gcf_smallrna_lengths",
             description="Which RNA classes make up the reads of each length: % of the filtered reads, averaged over the "
             "samples with reads (each sample weighs the same). The percentage view gives each length's class composition."
-            + family
-            + minor_note(minor, self.gcf_split),
+            + family,
             helptext="Peaks often have a class behind them: miRNA at 21–23 nt, tRNA fragments and halves, Y RNA "
             "fragments, broad rRNA fragments. Unassigned reads in the miRNA length range can point to an annotation "
             "problem, though length alone cannot show it. The per-class distributions below show the samples apart.",
@@ -654,7 +658,7 @@ class MultiqcModule(BaseMultiqcModule):
                 description="Each sample's read lengths within one RNA class, as % of its reads of that class, so the "
                 "shapes compare across samples whatever the depth. Every tab spans the same lengths. How many reads a "
                 f"class has is in the RNA classes plot; samples with fewer than {LENGTH_MIN_READS} reads of a class are left "
-                "out of it." + family + minor_note(minor, self.gcf_split),
+                "out of it.",
                 plot=linegraph.plot(
                     datasets,
                     {
